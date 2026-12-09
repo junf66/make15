@@ -107,7 +107,41 @@
     renderControls(state);
   }
 
+  // かんたんモードは英語を使わずひらがな中心の表示に
+  const LABELS = {
+    normal: {
+      best: 'BEST<br>STAGE', stage: 'STAGE',
+      giveup: 'Give Up', giveupSub: '新しい5枚へ',
+      restart: 'Retry', restartSub: 'この手札で最初から',
+      easyBtn: 'かんたん',
+    },
+    easy: {
+      best: 'さいこう<br>きろく', stage: 'ステージ',
+      giveup: 'とりかえる', giveupSub: 'べつの5まいへ',
+      restart: 'やりなおす', restartSub: 'このカードで さいしょから',
+      easyBtn: 'かんたん ✓',
+    },
+  };
+  let currentDifficulty = 'normal';
+  function isEasy() { return currentDifficulty === 'easy'; }
+
+  function applyLabels(state) {
+    const L = LABELS[state.difficulty === 'easy' ? 'easy' : 'normal'];
+    $('#lbl-best').innerHTML = L.best;
+    $('#lbl-stage').textContent = L.stage;
+    $('#lbl-giveup').textContent = L.giveup;
+    $('#lbl-giveup-sub').textContent = L.giveupSub;
+    $('#lbl-restart').textContent = L.restart;
+    $('#lbl-restart-sub').textContent = L.restartSub;
+    const easyBtn = $('#btn-easy');
+    easyBtn.textContent = L.easyBtn;
+    easyBtn.classList.toggle('is-on', state.difficulty === 'easy');
+    easyBtn.setAttribute('aria-pressed', state.difficulty === 'easy' ? 'true' : 'false');
+  }
+
   function renderHeader(state) {
+    currentDifficulty = state.difficulty || 'normal';
+    applyLabels(state);
     const isTA = state.mode === 'timeattack';
     const isTaRunning = isTA && !!state.taEndsAt;
     const isTaPending = isTA && !state.taEndsAt;
@@ -115,14 +149,15 @@
     document.getElementById('best-stage').hidden = isTA;
     document.getElementById('best-ta').hidden = !isTA;
     // 両方常に最新値を入れておく（モード切替時に古い値が一瞬出るのを防ぐ）
-    $('#stat-best').textContent = String(Game.loadBestScore());
+    $('#stat-best').textContent = String(Game.loadBestScore(state.difficulty));
     $('#stat-best-ta').textContent = String(Game.loadBestTA());
 
     document.getElementById('status-stage').hidden = isTA;
     document.getElementById('status-ta-pre').hidden = !isTaPending;
     document.getElementById('status-ta-time').hidden = !isTaRunning;
     document.getElementById('status-ta-clears').hidden = !isTaRunning;
-    document.getElementById('btn-ta').hidden = isTA;
+    document.getElementById('btn-ta').hidden = isTA || isEasy();
+    document.getElementById('btn-easy').hidden = isTA;
     document.getElementById('btn-ta-start').hidden = !isTaPending;
     document.getElementById('btn-ta-stop').hidden = !isTaRunning;
 
@@ -273,7 +308,7 @@
   }
   function flashFail(msg) {
     playFail();
-    setBanner(msg || 'もう一度どうぞ', 'feedback is-fail', 1600);
+    setBanner(msg || (isEasy() ? 'もういちど やってみよう' : 'もう一度どうぞ'), 'feedback is-fail', 1600);
     const fld = $('#field');
     fld.classList.remove('shake');
     void fld.offsetWidth;
@@ -299,7 +334,7 @@
       if (e.target === overlay) closeOpPicker();
     });
 
-    const pv = Game.previews(srcVal, dstVal);
+    const pv = Game.previews(srcVal, dstVal, currentDifficulty);
     const card = document.createElement('div');
     card.className = 'op-picker-card';
     const vw = window.innerWidth;
@@ -364,7 +399,7 @@
     const cancel = document.createElement('button');
     cancel.type = 'button';
     cancel.className = 'op-picker-cancel';
-    cancel.textContent = 'キャンセル';
+    cancel.textContent = isEasy() ? 'やめる' : 'キャンセル';
     cancel.addEventListener('click', closeOpPicker);
     card.appendChild(cancel);
 
@@ -391,6 +426,6 @@
   global.M15.UI = {
     renderAll, renderTimer, flashSuccess, flashCombine, flashFail, flashOp,
     openModal, closeModal,
-    openOpPicker, closeOpPicker,
+    openOpPicker, closeOpPicker, isEasy,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

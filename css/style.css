@@ -178,6 +178,21 @@ button:disabled { cursor: not-allowed; opacity: 0.4; }
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
 }
 .btn-ta:hover { background: var(--soft); color: var(--ink); border-color: var(--moss); }
+.btn-easy {
+  margin-left: auto;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-easy + .btn-ta { margin-left: 0; }
+.btn-easy.is-on { background: var(--moss); border-color: var(--moss); color: #fff; font-weight: 700; }
+.btn-easy:active { transform: scale(0.96); }
+.status { align-items: center; }
 .btn-ta:active { transform: scale(0.96); }
 .btn-ta-stop {
   margin-left: auto;

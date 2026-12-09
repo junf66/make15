@@ -15,6 +15,7 @@
 
   function newGame(opts) {
     if (taTimerInterval) { clearInterval(taTimerInterval); taTimerInterval = null; }
+    opts = Object.assign({ difficulty: Game.loadDifficulty() }, opts || {});
     state = Game.createGame(opts);
     Game.incrementGameCount();
     UI.closeOpPicker();
@@ -60,6 +61,20 @@
       ? '🎉 BEST Time Attack 更新！'
       : 'BEST Time Attack: ' + Game.loadBestTA();
     UI.openModal('ta-end-modal');
+  }
+
+  function toggleEasy() {
+    if (!state || state.mode === 'timeattack') return;
+    const next = state.difficulty === 'easy' ? 'normal' : 'easy';
+    if (state.stage > 0) {
+      const msg = next === 'easy'
+        ? 'かんたんモードにしますか？\n（STAGEは0に戻ります）'
+        : 'ふつうのモードに もどしますか？\n（ステージは0にもどります）';
+      if (!confirm(msg)) return;
+    }
+    Game.saveDifficulty(next);
+    newGame();
+    UI.flashCombine(next === 'easy' ? 'かんたんモード' : 'ふつうモード');
   }
 
   function stopTimeAttack() {
@@ -191,7 +206,7 @@
     if (!src || !dst || src.uid === dst.uid) return;
     UI.openOpPicker(src.value, dst.value, x, y, (op) => {
       const r = Game.combine(state, src.uid, op, dst.uid);
-      if (!r.ok) { UI.flashFail(r.error); return; }
+      if (!r.ok) { UI.flashFail(state.difficulty === 'easy' ? 'その けいさんは できないよ' : r.error); return; }
       UI.flashCombine(r.result.value);
       UI.flashOp(op);
       rerender();
@@ -210,12 +225,17 @@
       if (cur < 0) return;
       const r = Game.captureCell(state, targetUid);
       if (!r.ok) return;
-      const fast = r.elapsedMs < 10000;
-      UI.flashSuccess(fast ? '10秒以内\nクリア！！' : 'クリア！', { fast: fast });
-      if (state.mode !== 'timeattack') Game.saveBestScore(state.stage);
+      onCaptured(r);
       rerender();
       afterAction();
     }, 500);
+  }
+
+  function onCaptured(r) {
+    const fast = r.elapsedMs < 10000;
+    const fastMsg = UI.isEasy() ? '10びょう いない\nクリア！！' : '10秒以内\nクリア！！';
+    UI.flashSuccess(fast ? fastMsg : 'クリア！', { fast: fast });
+    if (state.mode !== 'timeattack') Game.saveBestScore(state.stage, state.difficulty);
   }
 
   function onCardClick(e) {
@@ -231,9 +251,7 @@
     if (card.value === TARGET && onlyCell.length === 1 && onlyCell[0].uid === uid) {
       const r = Game.captureCell(state, uid);
       if (r.ok) {
-        const fast = r.elapsedMs < 10000;
-        UI.flashSuccess(fast ? '10秒以内\nクリア！！' : 'クリア！', { fast: fast });
-        if (state.mode !== 'timeattack') Game.saveBestScore(state.stage);
+        onCaptured(r);
         rerender();
         afterAction();
       } else {
@@ -243,10 +261,10 @@
     }
 
     if (card.value === TARGET) {
-      UI.flashFail('残りのカードもすべて合体させてください');
+      UI.flashFail(UI.isEasy() ? 'のこりの カードも ぜんぶ つかってね' : '残りのカードもすべて合体させてください');
       return;
     }
-    UI.flashFail('カードを別のカードへドラッグして合体');
+    UI.flashFail(UI.isEasy() ? 'カードを ほかの カードに かさねてね' : 'カードを別のカードへドラッグして合体');
   }
 
   function fieldHasCards() {
@@ -255,7 +273,10 @@
 
   function onGiveUp() {
     if (!fieldHasCards()) return;
-    if (!confirm('新しい5枚を引きます。よろしいですか？\n（STAGEは0に戻ります）')) return;
+    const msg = state.difficulty === 'easy'
+      ? 'あたらしい 5まいに するよ。いいかな？\n（ステージは 0 に もどるよ）'
+      : '新しい5枚を引きます。よろしいですか？\n（STAGEは0に戻ります）';
+    if (!confirm(msg)) return;
     Game.giveUp(state);
     UI.closeOpPicker();
     rerender();
@@ -264,7 +285,7 @@
 
   function afterAction() {
     if (state.finished) {
-      if (state.mode !== 'timeattack') Game.saveBestScore(state.stage);
+      if (state.mode !== 'timeattack') Game.saveBestScore(state.stage, state.difficulty);
       rerender();
     }
   }
@@ -293,6 +314,7 @@
     document.getElementById('btn-restart').addEventListener('click', onRestartClick);
     document.getElementById('btn-rules').addEventListener('click', onRules);
     document.getElementById('btn-ta').addEventListener('click', startTimeAttack);
+    document.getElementById('btn-easy').addEventListener('click', toggleEasy);
     document.getElementById('btn-ta-start').addEventListener('click', actuallyStartTaTimer);
     document.getElementById('btn-ta-stop').addEventListener('click', stopTimeAttack);
     document.getElementById('btn-ta-restart').addEventListener('click', startTimeAttack);

@@ -3,6 +3,7 @@
 //   - 場のセルは {uid, value, weight} で、合体するとそのセル位置に新セルができる（重みは合算）
 //   - もう片方のセルは空になる（位置はそのまま）
 //   - セルの値が 15 かつ 重み が 5 のとき、タップで獲得（スコア +5）
+//   - かんたんモード：1〜9のカードで必ず解ける手札、×÷は九九の範囲だけ
 (function (global) {
   'use strict';
 
@@ -14,6 +15,8 @@
   const STORAGE_KEYS = {
     BEST_SCORE: 'make15_best_stage',
     BEST_TA: 'make15_best_ta',
+    BEST_EASY: 'make15_best_easy',
+    DIFFICULTY: 'make15_difficulty',
     PLAY_COUNT: 'make15_play_count',
     TOTAL_GAMES: 'make15_total_games',
     LAST_PLAYED: 'make15_last_played',
@@ -34,13 +37,16 @@
 
   function startWithSequence(sequence, opts) {
     opts = opts || {};
-    const original = sequence.slice();
-    const deck = sequence.map(v => newCard(v, 1));
-    const field = [];
-    for (let i = 0; i < FIELD_SIZE; i++) {
-      field.push(deck.length ? deck.shift() : null);
-    }
     const isTA = opts.mode === 'timeattack';
+    const difficulty = (!isTA && opts.difficulty === 'easy') ? 'easy' : 'normal';
+    const original = sequence.slice();
+    const deck = difficulty === 'easy' ? [] : sequence.map(v => newCard(v, 1));
+    const field = [];
+    const easyHand = difficulty === 'easy' ? dealEasyHand() : null;
+    for (let i = 0; i < FIELD_SIZE; i++) {
+      if (easyHand) field.push(newCard(easyHand[i], 1));
+      else field.push(deck.length ? deck.shift() : null);
+    }
     const now = Date.now();
     const state = {
       deck: deck,
@@ -54,6 +60,7 @@
       roundSnapshot: null,
       roundStartedAt: now,
       mode: isTA ? 'timeattack' : 'normal',
+      difficulty: difficulty,
       taStartedAt: null,
       taEndsAt: null, // STARTを押すまで null（待機中）
       taClears: 0,
@@ -113,13 +120,54 @@
     }
   }
 
-  function previews(a, b) {
+  // かんたんモード：× は九九（1桁×1桁）、÷ は九九の逆（割る数・答えが1桁）だけ
+  function calcOpFor(a, b, op, difficulty) {
+    const v = calcOp(a, b, op);
+    if (v === null || difficulty !== 'easy') return v;
+    if (op === '*' && (a > 9 || b > 9)) return null;
+    if (op === '/' && (Math.min(a, b) > 9 || v > 9)) return null;
+    return v;
+  }
+
+  function previews(a, b, difficulty) {
     return {
-      '+': calcOp(a, b, '+'),
-      '-': calcOp(a, b, '-'),
-      '*': calcOp(a, b, '*'),
-      '/': calcOp(a, b, '/'),
+      '+': calcOpFor(a, b, '+', difficulty),
+      '-': calcOpFor(a, b, '-', difficulty),
+      '*': calcOpFor(a, b, '*', difficulty),
+      '/': calcOpFor(a, b, '/', difficulty),
     };
+  }
+
+  // 数字の組を全部使って TARGET にできるか（総当たり）
+  function isSolvable(values, difficulty) {
+    const memo = new Map();
+    function solve(arr) {
+      if (arr.length === 1) return arr[0] === TARGET;
+      const key = arr.slice().sort((x, y) => x - y).join(',');
+      if (memo.has(key)) return memo.get(key);
+      let ok = false;
+      for (let i = 0; i < arr.length && !ok; i++) {
+        for (let j = i + 1; j < arr.length && !ok; j++) {
+          const rest = arr.filter((_, k) => k !== i && k !== j);
+          for (const op of ['+', '-', '*', '/']) {
+            const v = calcOpFor(arr[i], arr[j], op, difficulty);
+            if (v !== null && solve(rest.concat([v]))) { ok = true; break; }
+          }
+        }
+      }
+      memo.set(key, ok);
+      return ok;
+    }
+    return solve(values.slice());
+  }
+
+  function dealEasyHand() {
+    for (let tries = 0; tries < 500; tries++) {
+      const hand = [];
+      for (let i = 0; i < FIELD_SIZE; i++) hand.push(1 + Math.floor(Math.random() * 9));
+      if (isSolvable(hand, 'easy')) return hand;
+    }
+    return [1, 2, 3, 4, 5];
   }
 
   // 場の2セルを合体 → 1セルに（重みは合算）
@@ -131,8 +179,10 @@
     if (ia < 0 || ib < 0) return { ok: false, error: 'カードが見つかりません' };
     const a = state.field[ia];
     const b = state.field[ib];
-    const v = calcOp(a.value, b.value, op);
-    if (v === null) return { ok: false, error: '整数で計算できません' };
+    const v = calcOpFor(a.value, b.value, op, state.difficulty);
+    if (v === null) {
+      return { ok: false, error: state.difficulty === 'easy' ? 'その計算はできません' : '整数で計算できません' };
+    }
     const result = newCard(v, a.weight + b.weight);
     const lo = Math.min(ia, ib);
     const hi = Math.max(ia, ib);
@@ -198,6 +248,11 @@
   }
 
   function refill(state) {
+    if (state.difficulty === 'easy' && state.field.every(c => c == null)) {
+      const hand = dealEasyHand();
+      for (let i = 0; i < state.field.length; i++) state.field[i] = newCard(hand[i], 1);
+      return;
+    }
     for (let i = 0; i < state.field.length; i++) {
       if (state.field[i] == null) {
         if (state.deck.length === 0) {
@@ -211,23 +266,27 @@
   }
 
   function checkEnd(state) {
+    if (state.difficulty === 'easy') return;
     const allEmpty = state.field.every(c => c == null);
     if (state.deck.length === 0 && allEmpty) {
       state.finished = true;
     }
   }
 
-  function loadBestScore() {
+  function bestKey(difficulty) {
+    return difficulty === 'easy' ? STORAGE_KEYS.BEST_EASY : STORAGE_KEYS.BEST_SCORE;
+  }
+  function loadBestScore(difficulty) {
     try {
-      const v = localStorage.getItem(STORAGE_KEYS.BEST_SCORE);
+      const v = localStorage.getItem(bestKey(difficulty));
       return v ? parseInt(v, 10) || 0 : 0;
     } catch (e) { return 0; }
   }
-  function saveBestScore(score) {
+  function saveBestScore(score, difficulty) {
     try {
-      const cur = loadBestScore();
+      const cur = loadBestScore(difficulty);
       if (score > cur) {
-        localStorage.setItem(STORAGE_KEYS.BEST_SCORE, String(score));
+        localStorage.setItem(bestKey(difficulty), String(score));
         return true;
       }
     } catch (e) {}
@@ -249,6 +308,14 @@
     } catch (e) {}
     return false;
   }
+  function loadDifficulty() {
+    try { return localStorage.getItem(STORAGE_KEYS.DIFFICULTY) === 'easy' ? 'easy' : 'normal'; }
+    catch (e) { return 'normal'; }
+  }
+  function saveDifficulty(d) {
+    try { localStorage.setItem(STORAGE_KEYS.DIFFICULTY, d === 'easy' ? 'easy' : 'normal'); }
+    catch (e) {}
+  }
   function incrementGameCount() {
     try {
       const v = parseInt(localStorage.getItem(STORAGE_KEYS.TOTAL_GAMES) || '0', 10);
@@ -262,9 +329,9 @@
     createGame, restartRound,
     combine, captureCell, giveUp,
     isTimeAttackOver, endTimeAttack, startTimeAttackTimer,
-    previews, calcOp,
+    previews, calcOp, isSolvable,
     loadBestScore, saveBestScore, loadBestTA, saveBestTA,
-    incrementGameCount,
+    loadDifficulty, saveDifficulty, incrementGameCount,
     CONSTANTS: { FIELD_SIZE, TARGET, TIME_ATTACK_MS },
   };
 })(typeof window !== 'undefined' ? window : globalThis);
