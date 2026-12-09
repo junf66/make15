@@ -257,7 +257,7 @@
       setTimeout(sidePoppers, 2100);
     }
 
-    confettiRain(fast ? 5 : 1);
+    confettiRain(fast ? 5 : 1, opts.emoji);
   }
 
   function sidePoppers() {
@@ -273,7 +273,8 @@
     setTimeout(() => tag.remove(), 1600);
   }
 
-  function confettiRain(multiplier) {
+  function confettiRain(multiplier, emoji) {
+    emoji = emoji || '🍓';
     multiplier = Math.max(1, multiplier || 1);
     // 5x指定でも実密度は ~1.2x、duration を5秒に伸ばす（絵文字は描画コスト高なので件数を抑える）
     const ratePerSec = multiplier > 1 ? 35 : (1000 / 35);
@@ -283,7 +284,7 @@
     function spawnOne() {
       const c = document.createElement('span');
       c.className = 'strawberry-rain';
-      c.textContent = '🍓';
+      c.textContent = emoji;
       c.style.left = (Math.random() * 100) + 'vw';
       const size = 18 + Math.random() * 22;
       c.style.fontSize = size + 'px';

@@ -234,7 +234,7 @@
   function onCaptured(r) {
     const fast = r.elapsedMs < 10000;
     const fastMsg = UI.isEasy() ? '10びょう いない\nクリア！！' : '10秒以内\nクリア！！';
-    UI.flashSuccess(fast ? fastMsg : 'クリア！', { fast: fast });
+    UI.flashSuccess(fast ? fastMsg : 'クリア！', { fast: fast, emoji: UI.isEasy() ? '⭐' : '🍓' });
     if (state.mode !== 'timeattack') Game.saveBestScore(state.stage, state.difficulty);
   }
 
