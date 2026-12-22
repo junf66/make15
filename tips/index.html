@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FAF7F2">
+<title>15の作り方と解き方のコツ | Make15（めいくいちご）</title>
+<meta name="description" content="5枚のカードで15を作るコツを例題つきで解説。よく使う15の形、余ったカードの片づけ方、大きい数の減らし方、かんたんモードの注意点と練習問題3問。">
+
+<meta property="og:title" content="15の作り方と解き方のコツ | Make15（めいくいちご）">
+<meta property="og:description" content="5枚のカードで15を作るコツを例題つきで解説。よく使う15の形、余ったカードの片づけ方、大きい数の減らし方、かんたんモードの注意点と練習問題3問。">
+<meta property="og:image" content="https://make15.jp/assets/og.png">
+<meta property="og:url" content="https://make15.jp/tips/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="Make15">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="canonical" href="https://make15.jp/tips/">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&display=swap&text=012345Maek%E3%81%84%E3%81%86%E3%81%88%E3%81%8B%E3%81%8D%E3%81%8F%E3%81%95%E3%81%97%E3%81%99%E3%81%9A%E3%81%9F%E3%81%A3%E3%81%A6%E3%81%A7%E3%81%A8%E3%81%A9%E3%81%AA%E3%81%AB%E3%81%AE%E3%81%AF%E3%81%BE%E3%82%82%E3%82%89%E3%82%8A%E3%82%8B%E3%82%8C%E3%82%92%E3%82%93%E3%82%AB%E3%82%B3%E3%83%84%E3%83%89%E3%83%A2%E3%83%BC%E4%BD%99%E4%BD%9C%E5%88%87%E5%89%B2%E5%95%8F%E5%A4%A7%E5%B0%8F%E5%BC%95%E5%BD%A2%E6%84%8F%E6%8E%A2%E6%95%B0%E6%96%B9%E6%B3%A8%E7%AE%97%E7%B5%84%E7%B7%B4%E7%BF%92%E8%80%83%E8%A6%9A%E8%A7%A3%E9%80%86%E9%A1%8C%EF%BC%9A" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=20261209c">
+<style>
+.tip-table { width: 100%; border-collapse: collapse; }
+.tip-table th, .tip-table td { border: 1px solid var(--card-border); padding: 6px 10px; text-align: left; }
+.tip-table th { background: var(--soft); white-space: nowrap; }
+.tip-table td:first-child { white-space: nowrap; }
+.tip-cards { display: flex; gap: 8px; margin: 12px 0 8px; }
+.tip-cards span { width: 42px; height: 56px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 8px; box-shadow: var(--shadow); }
+.tip-steps { background: var(--bg); border-radius: 8px; padding-top: 8px; padding-bottom: 8px; padding-left: 2.4em !important; }
+#tips summary { cursor: pointer; color: var(--accent); padding: 4px 0; }
+.tip-play { text-align: center; margin-top: 32px; }
+.tip-play a { display: inline-block; padding: 12px 28px; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <h1 class="logo">
+      <a href="/" aria-label="Make15（めいくいちご） トップへ"><span class="logo-main">Make<span class="logo-num">15</span></span></a>
+    </h1>
+  </div>
+</header>
+
+<main class="lp" id="tips">
+  <h2>15の作り方と解き方のコツ</h2>
+  <p>Make15 は、5枚のカードを <strong>すべて使って</strong> 15 を作るゲームです。2枚や3枚で15ができても、カードが残っているとクリアになりません。大事なのは「15を作る」ことと「余ったカードを片づける」ことの2つです。</p>
+
+  <h3>まず覚えたい15の形</h3>
+  <p>最後の1手で15になる2つの数字の組み合わせです。</p>
+  <table class="tip-table">
+    <tr><th>計算</th><th>組み合わせの例</th></tr>
+    <tr><td>足し算</td><td>7＋8、6＋9、5＋10、4＋11、3＋12</td></tr>
+    <tr><td>引き算</td><td>20−5、25−10、18−3、28−13、31−16</td></tr>
+    <tr><td>かけ算</td><td>3×5、15×1</td></tr>
+    <tr><td>割り算</td><td>30÷2、15÷1、45÷3</td></tr>
+  </table>
+
+  <h3>コツ1：余ったカードは0か1にする</h3>
+  <p>15ができたら、残りのカードで <strong>0</strong> か <strong>1</strong> を作ります。15＋0、15−0、15×1、15÷1 はどれも15のままです。同じ数字が2枚あれば引き算で0、となり合う数字なら引き算で1になります。</p>
+  <div class="tip-cards" aria-label="手札 3、5、8、8、1"><span>3</span><span>5</span><span>8</span><span>8</span><span>1</span></div>
+  <ol class="tip-steps"><li>3 × 5 = 15</li><li>8 − 8 = 0</li><li>15 + 0 = 15</li><li>15 × 1 = 15</li></ol>
+
+  <h3>コツ2：大きい数は引き算で小さくする</h3>
+  <p>13〜31 の大きいカードは、大きいカードどうしで引くと一気に小さくなります。差が15にならなくても、15に近い数になれば、あとは足りない分や多い分を残りのカードで作るだけです。</p>
+  <div class="tip-cards" aria-label="手札 31、12、9、3、2"><span>31</span><span>12</span><span>9</span><span>3</span><span>2</span></div>
+  <ol class="tip-steps"><li>31 − 12 = 19（15より4大きい）</li><li>9 − 3 = 6</li><li>6 − 2 = 4</li><li>19 − 4 = 15</li></ol>
+
+  <h3>コツ3：割り切れる組を探す</h3>
+  <p>24と8、18と6のように割り切れる組は、割り算で小さな数にできます。3 や 5 ができれば「3×5」の形に持ち込めます。</p>
+  <div class="tip-cards" aria-label="手札 24、8、5、7、6"><span>24</span><span>8</span><span>5</span><span>7</span><span>6</span></div>
+  <ol class="tip-steps"><li>24 ÷ 8 = 3</li><li>3 × 5 = 15</li><li>7 − 6 = 1</li><li>15 × 1 = 15</li></ol>
+
+  <h3>コツ4：15から逆に考える</h3>
+  <p>手札から1枚えらび、「あといくつで15になるか」を考えます。たとえば 5 があれば、残り4枚で 3（5×3）、10（5＋10）、20（20−5）のどれかを作れば15です。目標が1つに決まるので、やみくもに試すより早く見つかります。</p>
+
+  <h3>かんたんモードの注意</h3>
+  <p>かんたんモードのかけ算と割り算は九九の範囲だけなので、<strong>15×1 や 15÷1 は選べません</strong>。1 が余りそうなときは、15を作る前の小さな数にかけておきます。0 を足す・引くのは、かんたんモードでも使えます。</p>
+  <div class="tip-cards" aria-label="手札 9、8、7、3、2"><span>9</span><span>8</span><span>7</span><span>3</span><span>2</span></div>
+  <ol class="tip-steps"><li>9 ÷ 3 = 3</li><li>3 − 2 = 1</li><li>8 × 1 = 8（先に1を使う）</li><li>8 + 7 = 15</li></ol>
+
+  <h3>練習問題</h3>
+  <p>答えは1つとは限りません。ここにのせているのは一例です。</p>
+  <p><strong>問題1</strong>（かんたんモード）</p>
+  <div class="tip-cards" aria-label="手札 9、6、4、3、2"><span>9</span><span>6</span><span>4</span><span>3</span><span>2</span></div>
+  <details><summary>答えの一例を見る</summary><ol class="tip-steps"><li>4 − 3 = 1</li><li>2 − 1 = 1</li><li>9 × 1 = 9</li><li>9 + 6 = 15</li></ol></details>
+  <p><strong>問題2</strong>（通常モード）</p>
+  <div class="tip-cards" aria-label="手札 30、17、12、5、2"><span>30</span><span>17</span><span>12</span><span>5</span><span>2</span></div>
+  <details><summary>答えの一例を見る</summary><ol class="tip-steps"><li>30 ÷ 2 = 15</li><li>17 − 12 = 5</li><li>5 − 5 = 0</li><li>15 + 0 = 15</li></ol></details>
+  <p><strong>問題3</strong>（通常モード）</p>
+  <div class="tip-cards" aria-label="手札 26、22、5、3、2"><span>26</span><span>22</span><span>5</span><span>3</span><span>2</span></div>
+  <details><summary>答えの一例を見る</summary><ol class="tip-steps"><li>26 − 22 = 4</li><li>4 + 2 = 6</li><li>6 − 3 = 3</li><li>3 × 5 = 15</li></ol></details>
+
+  <h3>どうしても作れないとき</h3>
+  <ul>
+    <li><strong>Retry</strong>：同じ5枚を最初からやり直せます。STAGE は減りません。最初に使う2枚を変えてみましょう。</li>
+    <li><strong>Give Up</strong>：新しい5枚に替えられますが、STAGE は 0 に戻ります。</li>
+  </ul>
+  <p>通常モードとタイムアタックでは、まれに15を作れない5枚が配られます。5,000回配って試したところ、作れなかったのは37回（約0.7%）でした。たとえば「31、28、11、7、4」は、どう計算しても15になりません。かんたんモードは必ず作れる5枚だけが配られます。</p>
+
+  <p class="tip-play"><a class="btn btn-primary" href="/">Make15で遊ぶ</a></p>
+</main>
+
+<footer class="site-footer">
+  <p><a href="/">トップ</a>　<a href="/about/">当サイトについて</a></p>
+  <p>© <span id="year"></span> Make15.jp</p>
+</footer>
+
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
